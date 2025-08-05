@@ -2,6 +2,8 @@ import os
 from langchain_groq import ChatGroq
 from langchain.prompts import ChatPromptTemplate
 from langchain_community.document_loaders import PyPDFLoader
+import httpx
+
 from fastapi import FastAPI
 from dotenv import load_dotenv
 
@@ -12,7 +14,10 @@ app = FastAPI()
 
 api_key = os.getenv("api_key")
 os.environ['GROQ_API_KEY'] = api_key
-chat = ChatGroq(model="llama-3.1-8b-instant")
+chat = ChatGroq(
+    model="llama-3.1-8b-instant",
+    http_client=httpx.Client(proxy="http://127.0.0.1:8080")
+)
 
 @app.post("/")
 def read_pdf(dados:InputData):
